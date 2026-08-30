@@ -1,0 +1,1 @@
+One folder per external system (e.g. postgres/). Only code here talks to external systems.
