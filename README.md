@@ -15,7 +15,10 @@
    `C:\gd-ai\github\<repo-name>` (all toolshed-ai repos live here).
 3. In a Claude session on that folder: ask Claude to read `CLAUDE.md` and fill in
    the placeholders (app name, what it is, app-logic rules).
-4. Grayson scopes requirements in `docs/requirements.md`; Claude builds.
+4. On the new repo: **Settings → Code security** → turn on **Dependabot security
+   updates**. `.github/dependabot.yml` comes with the template and watches
+   `@toolshed/auth`, but the security-advisory toggle is per-repo and off by default.
+5. Grayson scopes requirements in `docs/requirements.md`; Claude builds.
 
 ## Where the code lives
 

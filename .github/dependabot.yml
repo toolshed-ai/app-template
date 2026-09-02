@@ -1,0 +1,39 @@
+# Dependabot — keeps every app cloned from this template patchable.
+#
+# Why this exists: each client app is an independent clone with its own pipeline.
+# Shared security-critical code lives in the @toolshed/auth package, NOT copied
+# into each repo. When that package publishes a fix, Dependabot opens a pull
+# request here automatically so no clone is left running a vulnerable copy.
+#
+# Note: Dependabot *security* updates are enabled per-repo in
+# Settings → Code security, and are NOT limited by the `allow` filter below.
+# The `allow` filter only keeps routine version-bump noise down.
+
+version: 2
+updates:
+  # Platform auth package — the one dependency that must never go stale.
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    allow:
+      - dependency-name: "@toolshed/auth"
+    commit-message:
+      prefix: "chore(deps)"
+    labels:
+      - "dependencies"
+      - "platform-auth"
+    open-pull-requests-limit: 5
+
+  # GitHub Actions used by the SWA deploy workflow.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    commit-message:
+      prefix: "chore(ci)"
+    labels:
+      - "dependencies"
+      - "ci"
+    open-pull-requests-limit: 3
