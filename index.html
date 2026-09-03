@@ -10,7 +10,26 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div class="app">
+
+<!-- ===== Access gate =========================================================
+     toolshed-boot.js reveals exactly ONE of these three. The app element ships
+     hidden IN THE SOURCE, so a failed script leaves it hidden, never exposed.
+     Do not remove that hidden attribute, and keep all app markup inside the app
+     element. Hiding is a convenience — real enforcement is at the API
+     (toolshed-api-contract-v1.md section 5).
+========================================================================== -->
+
+<div class="app" data-toolshed="loading">
+  <p class="lead">Loading&hellip;</p>
+</div>
+
+<div class="app" data-toolshed="denied" hidden>
+  <h1>You don&rsquo;t have access to this tool</h1>
+  <p class="lead" data-toolshed-reason>Checking&hellip;</p>
+  <p>Open this from your marketplace, or ask your administrator for access.</p>
+</div>
+
+<main class="app" data-toolshed="app" hidden>
 
   <header>
     <svg class="ts-logo" viewBox="0 0 360 100" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="toolshed-ai">
@@ -41,15 +60,15 @@
   <div class="grid">
     <div class="card">
       <h3>index.html + styles.css</h3>
-      <p>UI at the repo root, so the GitHub Pages URL stays stable.</p>
+      <p>UI at the repo root, so the Static Web App path stays stable.</p>
     </div>
     <div class="card">
       <h3>app/js/</h3>
       <p>Browser logic in small modules. Load order is set here; <code>main.js</code> last.</p>
     </div>
     <div class="card">
-      <h3>server/</h3>
-      <p><code>api/</code> endpoints, <code>integrations/</code> per external system, <code>db/</code> SQL.</p>
+      <h3>config/client.json</h3>
+      <p>The <em>only</em> file that may hold client-specific values. Everything else stays generic.</p>
     </div>
     <div class="card">
       <h3>docs/</h3>
@@ -57,14 +76,23 @@
     </div>
   </div>
 
+  <div class="sec">Where data comes from</div>
+  <p>This app has <strong>no backend of its own</strong>. Data goes through the shared
+  platform API at <code>/v1/app/&lt;slug&gt;/</code>, reached via
+  <code>@toolshed-ai/auth</code> — never by calling an external system directly. An app
+  that needs heavier server work gets it there, not here.</p>
+
   <div class="sec">First steps</div>
-  <p>Ask Claude to read <code>CLAUDE.md</code>, then fill in the app name and what
-  it does in <code>README.md</code> and <code>docs/requirements.md</code>.</p>
+  <p>Ask Claude to read <code>CLAUDE.md</code>, then fill in the app name and what it
+  does in <code>README.md</code> and <code>docs/requirements.md</code>, and set
+  <code>config/client.json</code>.</p>
 
   <footer>toolshed-ai · built from <code>toolshed-ai/app-template</code></footer>
 
-</div>
+</main>
+
 <script src="app/js/config.js"></script>
 <script src="app/js/main.js"></script>
+<script type="module" src="app/js/toolshed-boot.js"></script>
 </body>
 </html>

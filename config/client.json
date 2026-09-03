@@ -1,0 +1,22 @@
+{
+  "_comment": "The ONLY file in this repo that may contain client-specific values. Schema: toolshed-api-contract-v1.md section 9. Test: grep -ri '<client>' . --exclude=config/client.json must return nothing.",
+
+  "client_key": "REPLACE_ME",
+  "display_name": "REPLACE ME",
+  "tile_slug": null,
+
+  "api_base": "https://api.toolshed-ai.com",
+  "spa_client_id": "REPLACE_ME",
+  "tenant_hint": "organizations",
+
+  "branding": {
+    "logo": "assets/logo.svg",
+    "header_title": "REPLACE ME",
+    "support_email": "help@toolshed-ai.com",
+    "theme": {
+      "accent": "#1F5FA8",
+      "surface": "#FFFFFF",
+      "ink": "#101820"
+    }
+  }
+}

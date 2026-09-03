@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Assemble the Azure Static Web Apps deploy layout.
-# Adjust the api section to match this app's backend (Functions vs .NET).
+# This app is a static shell — no API is assembled here. See docs/architecture.md.
 
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -16,12 +16,21 @@ mkdir -p "$OUT/app/app/js"
 cp "$ROOT"/app/js/*.js "$OUT/app/app/js/"
 [ -f "$ROOT/staticwebapp.config.json" ] && cp "$ROOT/staticwebapp.config.json" "$OUT/app/"
 
-# --- API (uncomment/adapt when the backend exists) ---------------------------
-# mkdir -p "$OUT/api"
-# cp "$ROOT/server/api/host.json" "$OUT/api/host.json"
-# cp "$ROOT/server/api/package.json" "$OUT/api/package.json"
-# for fn in <function-names>; do cp -r "$ROOT/server/api/$fn" "$OUT/api/$fn"; done
-# cp -r "$ROOT/server/integrations" "$OUT/api/integrations"
-# cp -r "$ROOT/server/db"           "$OUT/api/db"
+# --- Per-client config ------------------------------------------------------
+mkdir -p "$OUT/app/config"
+cp "$ROOT/config/client.json" "$OUT/app/config/client.json"
+
+# --- Platform auth package --------------------------------------------------
+# Uncomment at B4, once @toolshed-ai/auth@1 is published. This copy step is what
+# makes a merged Dependabot fix actually reach production (R18) — the deployed
+# vendor/ file only changes when this runs.
+#
+# mkdir -p "$OUT/app/vendor"
+# cp "$ROOT/node_modules/@toolshed-ai/auth/dist/toolshed-auth.js" "$OUT/app/vendor/"
+
+# --- No API here ------------------------------------------------------------
+# This app has NO backend of its own. Data goes through the shared platform API
+# at /v1/app/<slug>/. If you are about to add an $OUT/api section, that work
+# belongs in platform-api instead. See docs/architecture.md.
 
 echo "Assembled $OUT for Azure Static Web Apps."

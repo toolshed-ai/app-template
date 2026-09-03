@@ -30,22 +30,33 @@
 - What it should do → `docs/requirements.md`
 - How it's wired together → `docs/architecture.md`
 - Instructions for Claude → `CLAUDE.md`
-- API keys needed → `config/.env.example`
+- Per-client settings → `config/client.json`
 
 ## Notes on structure
 
 Standard toolshed-ai app layout:
 
-- `index.html` + `styles.css` — UI at the repo root (keeps the GitHub Pages URL stable)
+- `index.html` + `styles.css` — UI at the repo root (keeps the Static Web App path stable)
 - `app/js/` — browser logic in small modules, load order set in `index.html` (`main.js` last)
-- `server/api/` — the app's HTTP endpoints (the UI never talks to external systems directly)
-- `server/integrations/` — one folder per external system (postgres, etc.)
-- `server/db/` — `schema.sql`, dated migrations (`YYYY-MM-DD_description.sql`), and
-  `pgadmin-functions/` (function bodies run via pgAdmin — see its README)
+- `app/js/toolshed-boot.js` — the only file that touches `@toolshed-ai/auth`; resolves the
+  access gate and reveals one of the three `data-toolshed` elements
+- `config/client.json` — **the only file that may hold client-specific values**
 - `docs/` — requirements + architecture, owned by Grayson
 - `data/` — sample/test data (never hard-code data into pages)
-- `config/.env.example` — documents required keys; real `.env` is gitignored
+- `.gitattributes` — normalizes line endings so `git status` stays honest across clones
 - `scripts/build-swa.sh` — assembles the Azure Static Web Apps deploy layout
+
+## No backend in this repo
+
+This app is a **static shell**. There is no `server/` folder, no database
+connection, and no integration code — data goes through the shared platform API
+at `/v1/app/<slug>/`, reached only through `@toolshed-ai/auth`.
+
+An app that needs heavier server work still gets it: endpoints are added to
+`platform-api` under that app's slug. Same capability, one codebase to patch
+instead of fifty independent clones.
+
+See `docs/architecture.md`.
 
 ## Look and feel
 
