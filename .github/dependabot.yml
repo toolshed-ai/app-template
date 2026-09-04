@@ -1,7 +1,7 @@
 # Dependabot — keeps every app cloned from this template patchable.
 #
 # Why this exists: each client app is an independent clone with its own pipeline.
-# Shared security-critical code lives in the @toolshed/auth package, NOT copied
+# Shared security-critical code lives in the @toolshed-ai/auth package, NOT copied
 # into each repo. When that package publishes a fix, Dependabot opens a pull
 # request here automatically so no clone is left running a vulnerable copy.
 #
@@ -18,7 +18,7 @@ updates:
       interval: "weekly"
       day: "monday"
     allow:
-      - dependency-name: "@toolshed/auth"
+      - dependency-name: "@toolshed-ai/auth"
     commit-message:
       prefix: "chore(deps)"
     labels:
