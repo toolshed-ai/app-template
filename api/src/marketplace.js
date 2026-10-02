@@ -1,7 +1,7 @@
-/* marketplace.js -- everything this tool asks of its marketplace. The only
-   file that talks to it.
+/* marketplace.js -- everything this tool asks of its marketplace(s). The
+   only file that talks to them.
 
-     check(person)       may this person use this tool RIGHT NOW?
+     check(person)       may this person use this tool RIGHT NOW? (both rings)
      ai(kind, body, who) the marketplace's AI (chat | embed); it holds the key
      person(req)         the signed-in person, from Static Web Apps' header
 
@@ -9,28 +9,39 @@
    (client credentials with this tool's own sign-in settings), sent in
    x-marketplace-token -- Static Web Apps overwrites Authorization on the
    way into the marketplace's API. The marketplace accepts only the app it
-   recorded when an admin connected this tool. No shared key exists.
+   recorded when an admin connected this tool. No shared key.
 
-   Settings (deploy-tool.ps1 sets them on the site): MARKETPLACE_URL,
-   TOOL_SLUG, AAD_TENANT_ID, AAD_CLIENT_ID, AAD_CLIENT_SECRET.
-   FAILS CLOSED: no settings, no answer, a slow answer -> "no". */
+   Settings (deploy-tool.ps1 sets them): MARKETPLACE_URL, TOOL_SLUG,
+   AAD_TENANT_ID, AAD_CLIENT_ID, AAD_CLIENT_SECRET.
+
+   A HOSTED COPY (a tool the provider runs for a client) also has
+   HOSTED_FOR (the client's short name) and AI_MARKETPLACE_URL,
+   AI_TENANT_ID, AI_CLIENT_ID, AI_CLIENT_SECRET: the PROVIDER's marketplace.
+   Then: who gets in = the client's marketplace (ring 2, MARKETPLACE_URL);
+   whether the tool is still on for that client = the provider's (ring 1,
+   ring1() below); AI = the provider's key. */
 
 const base = () => (process.env.MARKETPLACE_URL || "").replace(/\/$/, "");
 const slug = () => process.env.TOOL_SLUG || "";
+const hostBase = () => (process.env.AI_MARKETPLACE_URL || "").replace(/\/$/, "");
+const hostedFor = () => (process.env.HOSTED_FOR || "").trim().toLowerCase();
 
-let ident = null, tok = null;
+/* The marketplace's app id (its public identity endpoint) and a token for
+   it, per marketplace. Cached: a sign-in should cost one call, not three. */
+const idents = new Map(), toks = new Map();
 async function marketplaceAppId(b) {
-  if (ident && ident.base === b && Date.now() - ident.at < 3600_000) return ident.id;
+  const c = idents.get(b);
+  if (c && Date.now() - c.at < 3600_000) return c.id;
   const r = await fetch(`${b}/api/status/_identity`, { signal: AbortSignal.timeout(5000) });
   const j = r.ok ? await r.json() : {};
   if (!j.app_id) throw new Error("marketplace identity unknown");
-  ident = { base: b, id: j.app_id, at: Date.now() };
-  return ident.id;
+  idents.set(b, { id: j.app_id, at: Date.now() });
+  return j.app_id;
 }
-async function token(b) {
-  if (tok && tok.exp - 60_000 > Date.now()) return tok.value;
-  const { AAD_TENANT_ID: t, AAD_CLIENT_ID: id, AAD_CLIENT_SECRET: secret } = process.env;
-  if (!t || !id || !secret) throw new Error("the tool's own sign-in settings are missing");
+async function tokenFor(b, t, id, secret) {
+  const c = toks.get(b);
+  if (c && c.exp - 60_000 > Date.now()) return c.value;
+  if (!t || !id || !secret) throw new Error("this tool's sign-in settings for that marketplace are missing");
   const aud = await marketplaceAppId(b);
   const r = await fetch(`https://login.microsoftonline.com/${t}/oauth2/v2.0/token`, {
     method: "POST", signal: AbortSignal.timeout(5000),
@@ -40,13 +51,36 @@ async function token(b) {
   });
   const j = await r.json().catch(() => ({}));
   if (!r.ok || !j.access_token) throw new Error(`token: ${j.error || r.status}`);
-  tok = { value: j.access_token, exp: Date.now() + (j.expires_in || 3600) * 1000 };
-  return tok.value;
+  toks.set(b, { value: j.access_token, exp: Date.now() + (j.expires_in || 3600) * 1000 });
+  return j.access_token;
+}
+/* The marketplace that decides who gets in. */
+const token = b => tokenFor(b, process.env.AAD_TENANT_ID, process.env.AAD_CLIENT_ID, process.env.AAD_CLIENT_SECRET);
+/* The provider's marketplace (hosted copies only). */
+const hostToken = () => tokenFor(hostBase(), process.env.AI_TENANT_ID, process.env.AI_CLIENT_ID, process.env.AI_CLIENT_SECRET);
+
+/* Ring 1, hosted copies only: is the tool still switched on for this
+   client? { active, reason }. Not a hosted copy: always active. Cached for a
+   minute; no answer = off (fails closed). */
+let r1 = null;
+async function ring1() {
+  if (!hostedFor()) return { active: true, reason: "" };
+  if (r1 && Date.now() - r1.at < 60_000) return r1;
+  let v;
+  try {
+    const r = await fetch(`${hostBase()}/api/hosted/${encodeURIComponent(slug())}?client=${encodeURIComponent(hostedFor())}`, {
+      headers: { "x-marketplace-token": await hostToken(), "x-tool-slug": slug() }, signal: AbortSignal.timeout(5000) });
+    const j = r.ok ? await r.json() : null;
+    v = j && j.active === true ? { active: true, reason: "" }
+      : { active: false, reason: j ? "switched off for your company by the provider" : `provider's marketplace said ${r.status}` };
+  } catch (e) { v = { active: false, reason: `could not reach the provider (${e.message || e.name})` }; }
+  r1 = Object.assign({ at: Date.now() }, v);
+  return r1;
 }
 
-/* From the header Static Web Apps adds to every API call: usually just the
-   email (it passes no token claims to an API); the marketplace looks the
-   person up by it. */
+/* The signed-in person, from the header Static Web Apps adds. Static Web
+   Apps passes no token claims to an API, so this is usually just the email
+   (userDetails); the marketplace looks the person up by it. */
 function person(req) {
   let p = null;
   try { p = JSON.parse(Buffer.from(req.headers.get("x-ms-client-principal") || "", "base64").toString("utf8")); } catch (_) {}
@@ -55,13 +89,35 @@ function person(req) {
   return { oid: c ? (c.val || c.value) : null, email: p.userDetails || null };
 }
 
-/* { granted, reason } -- never throws. */
-async function check(who) {
+/* Ask for AI. kind = "chat" | "embed". A hosted copy asks the PROVIDER's
+   marketplace (its key, its bill); anything else asks its own marketplace.
+   Returns { status, body } as the marketplace answered. */
+async function ai(kind, payload, who) {
+  const hosted = !!(hostedFor() && hostBase());
+  const b = hosted ? hostBase() : base();
+  if (!b || !slug()) return { status: 500, body: { error: "this tool is not connected to a marketplace (MARKETPLACE_URL / TOOL_SLUG)" } };
+  const headers = { "Content-Type": "application/json", "x-tool-slug": slug(),
+                    "x-marketplace-token": hosted ? await hostToken() : await token(b) };
+  if (hosted) headers["x-hosted-for"] = hostedFor();
+  const r = await fetch(`${b}/api/ai/${kind}`, {
+    method: "POST", signal: AbortSignal.timeout(44_000), headers,
+    body: JSON.stringify(Object.assign({}, payload, { user: who }))
+  });
+  const body = await r.json().catch(() => ({ error: `the marketplace said ${r.status}` }));
+  return { status: r.status, body };
+}
+
+/* { granted, reason } -- never throws. Ring 1 (hosted copies) then ring 2. */
+async function check(who, opts) {
   const b = base(), s = slug();
   if (!b || !s) return { granted: false, reason: "not connected to a marketplace (MARKETPLACE_URL / TOOL_SLUG)" };
   if (!who || (!who.oid && !who.email)) return { granted: false, reason: "no identity in the sign-in" };
+  const on = await ring1();
+  if (!on.active) return { granted: false, reason: on.reason };
   try {
-    const url = `${b}/api/access/${encodeURIComponent(s)}?` + new URLSearchParams({ oid: who.oid || "", email: who.email || "" });
+    const q = { oid: who.oid || "", email: who.email || "" };
+    if (opts && opts.signin) q.event = "signin";     // roles.js: counted as a launch for guests
+    const url = `${b}/api/access/${encodeURIComponent(s)}?` + new URLSearchParams(q);
     const r = await fetch(url, { headers: { "x-marketplace-token": await token(b) }, signal: AbortSignal.timeout(5000) });
     if (!r.ok) return { granted: false, reason: `marketplace said ${r.status}` };
     const j = await r.json();
@@ -71,18 +127,4 @@ async function check(who) {
   }
 }
 
-/* The marketplace's AI. Returns { status, body } as it answered, so its
-   plain-English errors reach the page unchanged. */
-async function ai(kind, payload, who) {
-  const b = base();
-  if (!b || !slug()) return { status: 500, body: { error: "this tool is not connected to a marketplace" } };
-  const r = await fetch(`${b}/api/ai/${kind}`, {
-    method: "POST", signal: AbortSignal.timeout(44_000),
-    headers: { "Content-Type": "application/json", "x-marketplace-token": await token(b), "x-tool-slug": slug() },
-    body: JSON.stringify(Object.assign({}, payload, { user: who }))
-  });
-  const body = await r.json().catch(() => ({ error: `the marketplace said ${r.status}` }));
-  return { status: r.status, body };
-}
-
-module.exports = { check, ai, person };
+module.exports = { check, ai, person, ring1 };

@@ -26,7 +26,7 @@ app.http("roles", {
       oid: claim(claims, "http://schemas.microsoft.com/identity/claims/objectidentifier", "oid"),
       email: claim(claims, "preferred_username", "email", "emailaddress", "upn") || (b && b.userDetails) || ""
     };
-    const v = await mk.check(who);
+    const v = await mk.check(who, { signin: true });
     context.log(`roles: ${who.oid ? who.oid.slice(0, 8) : "-"} granted=${v.granted} (${v.reason})`);
     return { status: 200, jsonBody: { roles: v.granted ? ["granted"] : [] } };
   }
