@@ -68,7 +68,7 @@ async function ring1() {
   if (r1 && Date.now() - r1.at < 60_000) return r1;
   let v;
   try {
-    const r = await fetch(`${hostBase()}/api/hosted/${encodeURIComponent(slug())}?client=${encodeURIComponent(hostedFor())}`, {
+    const r = await fetch(`${hostBase()}/api/hosted/${encodeURIComponent(slug())}?client=${encodeURIComponent(hostedFor())}&mp=${encodeURIComponent(base())}`, {
       headers: { "x-marketplace-token": await hostToken(), "x-tool-slug": slug() }, signal: AbortSignal.timeout(5000) });
     const j = r.ok ? await r.json() : null;
     v = j && j.active === true ? { active: true, reason: "" }
