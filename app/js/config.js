@@ -1,3 +1,4 @@
-// config.js — constants + shared helpers. Loaded first; add app config here.
-var APP_NAME = 'New toolshed-ai App';
-var APP_REV  = '2026-08-30.1';
+// config.js -- constants. Loaded first. Nothing client-specific and nothing
+// secret ever goes in app/: per-client values live in the site's settings
+// (read by api/) or in the tool's own data.
+var APP = { name: document.title, api: "/api" };

@@ -1,4 +1,4 @@
-/* toolshed-ai app template — base styles.
+/* toolshed-ai tool template -- base styles.
    Design tokens live here; extend per app. Keep app-specific rules below the
    "App styles" divider so the shared base stays easy to update. */
 
@@ -137,6 +137,21 @@ footer {
   font-size: 13px;
   color: var(--text-dim);
 }
+
+/* ---------------------------------------------------------------- Shared parts
+   Buttons, forms, the hidden-until-checked state. */
+body.checking main { visibility: hidden; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; align-items: center; }
+.btn { display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: var(--radius);
+  font: 600 14px/1 inherit; font-family: inherit; text-decoration: none; cursor: pointer;
+  border: 1px solid var(--line); color: var(--text); background: var(--surface); }
+.btn.p { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn:disabled { opacity: .6; cursor: default; }
+textarea, input, select { width: 100%; font: inherit; color: var(--text); background: var(--surface);
+  border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; }
+textarea:focus, input:focus, select:focus { outline: 2px solid var(--accent-sf); border-color: var(--accent); }
+.answer { white-space: pre-wrap; margin-top: 12px; color: var(--text); }
+.rev-stamp a { display: block; margin-top: 4px; }
 
 /* ---------------------------------------------------------------- App styles
    Per-app rules go below this line. */

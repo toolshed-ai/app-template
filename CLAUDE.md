@@ -4,66 +4,70 @@ Read this file at the start of every session on this project.
 
 ## About the owner
 
-- Grayson "Goose" (gdawsonai@outlook.com) is not a software engineer — explain things in plain English, no jargon.
-- Grayson edits only `README.md`, `docs/`, `data/`, and `config/client.json`. Claude owns `index.html`, `styles.css`, `app/js/`, and `scripts/`.
+- Grayson Dawson (Toolshed AI) is not a software engineer -- plain English, no
+  jargon, explain a term before using it. One step at a time; anything he
+  runs himself gets sub-bullet steps, with full absolute paths in commands.
+- Call out simplicity vs. risk as you go. He will usually take simplicity.
+- Grayson edits `README.md`, `docs/`, `data/` and `toolshed.json`. Claude owns
+  `app/`, `api/`, `db/` and `staticwebapp.config.template.json`.
 
-## What this app is
+## What this tool is
 
 <Fill in when the project starts: one short paragraph. Link docs/requirements.md.>
 
+## How a tool fits the marketplace (do not break these)
+
+- **The marketplace decides who gets in.** `api/src/functions/roles.js` asks it
+  at sign-in; `staticwebapp.config.template.json` makes every route need the
+  `granted` role. Keep `rolesSource`, the `/*` granted rule and the anonymous
+  `/toolshed.json` route. The check workflow fails without them.
+- **Gate the data, not the page.** Every function that returns or changes data
+  starts with `guard(req)` (`api/src/guard.js`). The page hiding things is a
+  courtesy.
+- **Fails closed.** No answer from the marketplace means no access.
+- **AI goes through the marketplace** (`marketplace.ai`): this tool never holds
+  an AI key. Usage is recorded there against this tool.
+- **toolshed.json** is how marketplaces know this tool (format: the marketplace
+  repo's docs/manifest.md). Name, description, suggested access, what it uses.
+  Never department, grants, tenant or secrets.
+- **Nothing client-specific in code.** Per-client values live in the site's
+  settings or the tool's data. Secrets only in site settings / a key vault.
+- The browser only calls this tool's own `/api/...`; outside systems go
+  through `api/integrations/`.
+
+## Layout (the form that worked on earlier builds)
+
+- `app/` -- the web page: `index.html` (markup), `styles.css` (tokens at the
+  top, shared parts, then "App styles"), `js/` small modules loaded in order
+  (`config.js`, `core.js`, `access.js`, ..., `main.js` last). No inline
+  CSS/JS monoliths.
+- `api/` -- Azure Functions (Node 22): `src/marketplace.js`, `src/guard.js`,
+  `src/functions/*.js` (one file per area), `integrations/`.
+- `db/` -- schema and migrations, if the tool keeps data.
+- `docs/` -- `requirements.md` (Grayson scopes), `architecture.md`.
+- `data/` -- sample/test data. Never hard-code data into pages.
+
 ## Standing rules
 
-- Apply toolshed-ai branding to all visual output: the design tokens at the top of
-  `styles.css`, the header logo, and the rev stamp. Don't restyle apps one-off.
-- UI markup stays in root `index.html`; styles in root `styles.css`; JS lives in
-  small modules under `app/js/` loaded in the order set in `index.html`
-  (`main.js` always last). No inline CSS/JS monoliths.
+- Toolshed branding: the tokens at the top of `app/styles.css`. Do not restyle
+  one-off.
 - Before large changes, summarize the plan in one or two sentences and confirm.
 - Never delete files without asking.
 - After UI changes, verify visually (screenshot via Chrome tools when available).
-- Update `README.md` ("How to run it") whenever setup steps change.
-- Bump the rev stamp (`Rev YYYY-MM-DD.n` in `index.html`, and `APP_REV` in
-  `app/js/config.js`) on every UI change.
-- Sample/test data lives in `data/` — never hard-code data into pages.
+- The version shown on the page comes from `/version.json`, written at every
+  deploy -- nothing to bump by hand.
 
 ## App logic rules
 
-<Fill in: the domain rules that must not change without confirming — pricing
-formulas, state transitions, etc. Keep them here so every session sees them.>
-
-## Data rules — read this before writing anything that fetches
-
-**This app has no backend of its own.** There is no `server/` folder and there
-must not be one. If you find yourself wanting to add API endpoints, a database
-connection, or an integration folder to this repo, stop — that work belongs in
-the shared platform API, not here.
-
-- All data goes through the shared API at `/v1/app/<tile_slug>/`, reached only
-  through `@toolshed-ai/auth`. Never call an external system from the browser.
-- **Never handle a token.** The auth package attaches it. There is deliberately
-  no way to obtain a raw access token from app code.
-- Authorization is enforced server-side on every request — tenant allow-list,
-  then entitlement, then the user's role. Never gate on the page and assume you
-  are done; the page is a shell by design.
-- `app/js/toolshed-boot.js` is the only file that touches `@toolshed-ai/auth`.
-  Leave the three `data-toolshed` elements in `index.html` alone.
-- An app that genuinely needs heavier server work still gets it — as endpoints
-  added to `platform-api` under this app's slug. One place to patch, not fifty.
-- Secrets never live in this repo. `config/client.json` holds only public,
-  per-client values (client key, SPA app id, branding). Anything that must stay
-  secret belongs on the server side of the platform API.
-
-**Why it is this way:** every app is an independent clone. Anything
-security-critical that gets copied into a clone is a fix you will one day forget
-to apply to forty-nine other repos.
+<Fill in: the domain rules that must not change without confirming.>
 
 ## Deploy
 
-GitHub repo `toolshed-ai/<repo-name>` → Azure Static Web Apps.
-`scripts/build-swa.sh` builds `deploy/app` + `deploy/api`; the GitHub Action
-deploys on every push to `main` (needs repo secret
-`AZURE_STATIC_WEB_APPS_API_TOKEN`). Build output (`deploy/`, `node_modules/`,
-`bin/`, `obj/`) stays out of the repo — commit source only.
+Deploys go through the marketplace repo's `deploy-tool.ps1` (new-tool.ps1 ran
+it the first time; the command is in README.md). It fills `__TOOL_NAME__` and
+the tenant into the config, stamps `toolshed.json` with the address and
+version, and checks the site asks for sign-in. `.github/workflows/check.yml`
+only checks; it never deploys.
 
 ## Project-specific notes
 

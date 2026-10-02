@@ -14,7 +14,8 @@ bin/
 obj/
 *.user
 
-# Generated deploy layout (build-swa.sh output)
+# Local function settings (real secrets) and generated deploy layout
+api/local.settings.json
 deploy/
 
 # OS junk

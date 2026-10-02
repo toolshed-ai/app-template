@@ -1,0 +1,10 @@
+{
+  "name": "tool-api",
+  "version": "1.0.0",
+  "description": "This tool's API: roles (who gets in), why, guard, ask, and the tool's own functions",
+  "main": "src/functions/*.js",
+  "private": true,
+  "dependencies": {
+    "@azure/functions": "^4.5.0"
+  }
+}

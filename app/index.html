@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>__TOOL_NAME__</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body class="checking">
+
+<!-- ===== Who gets in ========================================================
+     The platform already let only granted people reach this page (the roles
+     function asks the marketplace at sign-in). js/access.js re-asks on every
+     load and swaps in the no-access view if that has changed; until it
+     answers, <main> stays hidden (body.checking). Keep all app markup inside
+     <main>. The real gate for DATA is the API: every function that returns
+     data checks again (api/src/guard.js). __TOOL_NAME__ is filled in at deploy.
+========================================================================== -->
+
+<main class="app">
+
+  <header>
+    <div>
+      <div class="sec" style="margin:0 0 6px">__TOOL_NAME__</div>
+      <h1>Start here</h1>
+    </div>
+    <div class="rev-stamp"><strong id="who"></strong><span id="ver"></span>
+      <a href="/.auth/logout">Sign out</a></div>
+  </header>
+
+  <p class="lead">This is the full tool template. Replace this page with the real UI --
+  markup stays in <code>app/index.html</code>, styles in <code>app/styles.css</code>,
+  logic in small <code>app/js/</code> modules, server work in <code>api/</code>.</p>
+
+  <div class="sec">Where things go</div>
+  <div class="grid">
+    <div class="card"><h3>app/</h3><p>The web page: index.html, styles.css, js/ modules (main.js last).</p></div>
+    <div class="card"><h3>api/</h3><p>Azure Functions. Every function that returns data calls <code>guard</code> first.</p></div>
+    <div class="card"><h3>toolshed.json</h3><p>How the marketplace knows this tool: name, access, what it uses.</p></div>
+    <div class="card"><h3>docs/</h3><p><code>requirements.md</code> and <code>architecture.md</code> -- scoped before the build.</p></div>
+  </div>
+
+  <div class="sec">Example: data from this tool's own API</div>
+  <div class="card"><p id="hello">Loading...</p></div>
+
+  <!-- ASK AI (template; new-tool.ps1 removes through the /section below for a tool without AI). -->
+  <section id="ask">
+    <div class="sec">Ask AI</div>
+    <p>Answers come from your marketplace's AI provider -- this tool holds no key.</p>
+    <textarea id="askQ" rows="3" placeholder="Ask anything"></textarea>
+    <div class="row"><button class="btn p" id="askGo" type="button">Ask</button></div>
+    <div id="askA" class="answer"></div>
+  </section>
+
+  <footer>__TOOL_NAME__ -- built from <code>toolshed-ai/app-template</code></footer>
+</main>
+
+<script src="/js/config.js"></script>
+<script src="/js/core.js"></script>
+<script src="/js/access.js"></script>
+<script src="/js/main.js"></script>
+</body>
+</html>

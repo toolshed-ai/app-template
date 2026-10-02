@@ -1,0 +1,19 @@
+{
+  "schema": "toolshed.tool/1",
+  "tool_id": "00000000-0000-4000-8000-000000000000",
+  "slug": "app-template",
+  "name": "New Tool",
+  "description": "Replace with one sentence, in the words of the people who use it.",
+  "access": "internal-grant",
+  "visibility": "public",
+  "uses": {
+    "ai": true,
+    "embeddings": false,
+    "database": false
+  },
+  "publisher": {
+    "name": "",
+    "contact": ""
+  },
+  "repo": ""
+}

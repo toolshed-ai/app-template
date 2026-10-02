@@ -1,6 +1,0 @@
-{
-  "navigationFallback": {
-    "rewrite": "/index.html",
-    "exclude": ["/app/js/*", "/styles.css", "/api/*"]
-  }
-}

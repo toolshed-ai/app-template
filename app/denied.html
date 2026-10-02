@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>No access</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<main class="app">
+  <div class="sec">__TOOL_NAME__</div>
+  <h1>You do not have access to this tool</h1>
+  <p class="lead">Ask whoever shared it with you. If they just gave you access, choose Check again.</p>
+  <div class="row"><a class="btn p" id="again" href="#">Check again</a></div>
+  <p id="why" style="margin-top:18px;font-size:13px"></p>
+</main>
+<script>
+document.getElementById("again").href = "/.auth/logout?post_logout_redirect_uri=" +
+  encodeURIComponent("/.auth/login/aad?post_login_redirect_uri=/");
+fetch("/api/why", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => {
+  if (j && j.why) document.getElementById("why").textContent = "Reason: " + j.why;
+}).catch(() => {});
+</script>
+</body>
+</html>
