@@ -12,7 +12,11 @@ APP.ready.then(async function () {
   if (q && go) go.onclick = async () => {
     if (!q.value.trim()) return;
     go.disabled = true; a.textContent = "Thinking...";
-    try { a.textContent = await APP.ask(q.value); }
+    try {
+      const r = await APP.ask(q.value);
+      a.innerHTML = APP.md(r.text) + (r.sources && r.sources.length ? '<div class="sources">Sources: ' +
+        r.sources.slice(0, 6).map(x => '<a href="' + APP.md(x.url) + '" target="_blank" rel="noopener">' + APP.md(x.title) + "</a>").join(" &middot; ") + "</div>" : "");
+    }
     catch (e) { a.textContent = "Could not answer: " + e.message; }
     go.disabled = false;
   };

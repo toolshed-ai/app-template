@@ -16,12 +16,12 @@ app.http("ask", {
     if (!prompt) return { status: 400, jsonBody: { error: "type a question first" } };
     try {
       const r = await mk.ai("chat", {
-        system: "You are a helpful assistant inside a company tool. Be brief and plain.",
+        system: `You are a helpful assistant inside a company tool. Be brief and plain. Today is ${new Date().toDateString()}.`,
         messages: [{ role: "user", content: prompt.slice(0, 8000) }],
         max_tokens: 600
       }, g.who);
       if (r.status !== 200) return { status: r.status, jsonBody: { error: r.body.error || "the marketplace refused" } };
-      return { status: 200, jsonBody: { text: r.body.text, model: r.body.model } };
+      return { status: 200, jsonBody: { text: r.body.text, model: r.body.model, sources: r.body.sources || [] } };
     } catch (e) {
       context.log(`ask: ${e.message}`);
       return { status: 502, jsonBody: { error: "could not reach the marketplace's AI" } };

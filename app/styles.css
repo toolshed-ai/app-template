@@ -151,6 +151,7 @@ textarea, input, select { width: 100%; font: inherit; color: var(--text); backgr
   border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; }
 textarea:focus, input:focus, select:focus { outline: 2px solid var(--accent-sf); border-color: var(--accent); }
 .answer { white-space: pre-wrap; margin-top: 12px; color: var(--text); }
+.answer .sources { margin-top: 10px; font-size: 13px; color: var(--text-dim); white-space: normal; }
 .rev-stamp a { display: block; margin-top: 4px; }
 
 /* ---------------------------------------------------------------- App styles

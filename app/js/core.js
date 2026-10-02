@@ -10,4 +10,14 @@ APP.call = async function (path, body) {
 };
 
 // Ask the marketplace's AI through this tool's API (api/src/functions/ask.js).
-APP.ask = async function (prompt) { return (await APP.call("/ask", { prompt: prompt })).text; };
+// Returns { text, sources }.
+APP.ask = async function (prompt) { return APP.call("/ask", { prompt: prompt }); };
+
+// A little Markdown -- bold, bullets, headings, https links -- on text that is
+// HTML-escaped first, so an answer can never inject markup.
+APP.md = function (t) {
+  let h = String(t || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  return h.replace(/^#{1,3} (.+)$/gm, "<b>$1</b>").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
+          .replace(/^\s*[-*] (.+)$/gm, "&bull; $1")
+          .replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+};
