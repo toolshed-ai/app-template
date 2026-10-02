@@ -67,7 +67,10 @@ const m = {
   description: pick("description", ""), access: pick("access", "internal-grant"), visibility: pick("visibility", "public"),
   uses: pick("uses", { ai: false, embeddings: false, database: false }),
   publisher: pick("publisher", { name: "", contact: "" }), repo: pick("repo", ""),
-  url: env("TOOL_URL"), hosting: "swa", version: rev, built_at: built
+  url: env("TOOL_URL"), hosted_by: env("HOSTED_BY"), hosting: "swa", version: rev, built_at: built
 };
+// A hosted copy is for use inside the client's company: never suggest
+// External-Grant or Public (sharing outside is a separate plan).
+if (env("HOSTED_BY") && ["external-grant", "external"].includes(m.access)) m.access = "internal-grant";
 fs.writeFileSync(path.join(appOut, "toolshed.json"), JSON.stringify(m, null, 2));
 console.log(`built ${m.name} ${rev} for ${m.url}`);

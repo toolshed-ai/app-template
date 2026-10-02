@@ -25,6 +25,7 @@ jobs:
       AAD_TENANT_ID: ${{ matrix.target == 'MAIN' && vars.AAD_TENANT_ID || vars[format('AAD_TENANT_ID__{0}', matrix.target)] }}
       TOOL_URL: ${{ matrix.target == 'MAIN' && vars.TOOL_URL || vars[format('TOOL_URL__{0}', matrix.target)] }}
       MARKETPLACE_URL: ${{ matrix.target == 'MAIN' && vars.MARKETPLACE_URL || vars[format('MARKETPLACE_URL__{0}', matrix.target)] }}
+      HOSTED_BY: ${{ matrix.target != 'MAIN' && vars[format('HOSTED_BY__{0}', matrix.target)] || '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
