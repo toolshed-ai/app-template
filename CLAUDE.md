@@ -63,11 +63,14 @@ Read this file at the start of every session on this project.
 
 ## Deploy
 
-Deploys go through the marketplace repo's `deploy-tool.ps1` (new-tool.ps1 ran
-it the first time; the command is in README.md). It fills `__TOOL_NAME__` and
-the tenant into the config, stamps `toolshed.json` with the address and
-version, and checks the site asks for sign-in. `.github/workflows/check.yml`
-only checks; it never deploys.
+**Push to `main` deploys** (`.github/workflows/deploy.yml`, building with
+`.github/build-tool.mjs`: fills `__TOOL_NAME__` and the tenant into the config,
+writes version.json and toolshed.json, refuses a config without the roles
+check, then confirms the site is live and still asks for sign-in).
+The marketplace's `deploy-tool.ps1` ran once at the start (new-tool.ps1 does
+it): it made the site, its sign-in and settings, and stored the deploy token
+and repo variables on GitHub. Run it again only to change those (a new
+secret, another marketplace). Keep build-tool.mjs in step with deploy-tool.
 
 ## Project-specific notes
 

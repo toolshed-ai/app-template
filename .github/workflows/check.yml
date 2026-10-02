@@ -1,6 +1,4 @@
-# Checks every push and pull request. It does NOT deploy: deploys go through
-# the marketplace's deploy-tool.ps1 (and ship.ps1 keeps tools current), so
-# there is one way a tool reaches its site.
+# Checks every push and pull request (deploy.yml does the deploying).
 name: check
 on:
   push:

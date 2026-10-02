@@ -17,9 +17,8 @@ marketplace filled in. Then:
 
 ## Deploy a change
 
-```
-& "C:\gd-ai\github\toolshed-ai\marketplace-template\scripts\deploy-tool.ps1" -Slug <marketplace> -Tool <short-name> -Source "<this folder>"
-```
+Commit and push to `main` (GitHub Desktop). GitHub Actions deploys it in a
+couple of minutes -- watch it under the repo's **Actions** tab.
 
 ## Where the code lives
 
