@@ -72,6 +72,14 @@ it): it made the site, its sign-in and settings, and stored the deploy token
 and repo variables on GitHub. Run it again only to change those (a new
 secret, another marketplace). Keep build-tool.mjs in step with deploy-tool.
 
+## Publishing on the Microsoft marketplace (later, per tool)
+
+A tool that should be sold on its own follows the marketplace's pattern:
+an Azure template for its resources, a portal form, a zip for Partner
+Center, a private Azure Application offer (see marketplace-template
+`infra/` and `marketplace/`). Not needed for tools shared through a
+marketplace.
+
 ## Project-specific notes
 
 (Claude: add dated decisions and gotchas here as the project evolves.)
