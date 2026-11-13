@@ -12,7 +12,7 @@ const mk = require("./marketplace");
 const cache = new Map();   // email|oid -> { at, granted, reason }
 
 async function guard(req) {
-  const who = mk.person(req);
+  const who = await mk.person(req);
   if (!who) return { res: { status: 401, jsonBody: { error: "not signed in" } } };
   const key = `${who.oid || ""}|${who.email || ""}`;
   let v = cache.get(key);

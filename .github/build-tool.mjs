@@ -2,8 +2,14 @@
 // marketplace's deploy-tool.ps1 does, so a push to main can deploy it
 // (.github/workflows/deploy.yml). No packages; Node 22.
 //
-// Reads the repo variables deploy-tool.ps1 set on GitHub:
+// Reads the repo variables deploy-tool.ps1 (or the marketplace's New Tool
+// builder) set on GitHub:
 //   TOOL_SLUG, TOOL_NAME, AAD_TENANT_ID, TOOL_URL, MARKETPLACE_URL
+//   TOOL_PLAN (free | standard; empty = standard), AAD_CLIENT_ID (Free only)
+// FREE plan: Static Web Apps' Free plan has no custom sign-in, so the page
+// signs people in itself (app/js/signin.js) and the API checks every data
+// request (api/src/guard.js + marketplace.js person()). The config then has
+// no auth block, and the page shell is public -- never put private text in it.
 // Writes dist/app (the page, its staticwebapp.config.json, version.json,
 // toolshed.json) and dist/api (the functions, without node_modules).
 // Refuses to build a tool that would not be gated by its marketplace.
@@ -37,11 +43,26 @@ for (const f of walk(appOut).filter(f => f.endsWith(".html"))) {
 }
 
 // Sign-in: the tenant goes into the config (the one value a setting cannot hold).
+const free = env("TOOL_PLAN") === "free";
 const cfg = fs.readFileSync("staticwebapp.config.template.json", "utf8").replaceAll("__AAD_TENANT_ID__", env("AAD_TENANT_ID").toLowerCase());
 const c = JSON.parse(cfg);
 if (/__[A-Z_]+__/.test(cfg)) throw new Error("staticwebapp.config still has a placeholder");
-if (!c.auth || !c.auth.rolesSource) throw new Error("no rolesSource: nothing would enforce the marketplace's grants. Refusing to deploy.");
-fs.writeFileSync(path.join(appOut, "staticwebapp.config.json"), cfg);
+if (!free) {
+  if (!c.auth || !c.auth.rolesSource) throw new Error("no rolesSource: nothing would enforce the marketplace's grants. Refusing to deploy.");
+  fs.writeFileSync(path.join(appOut, "staticwebapp.config.json"), cfg);
+  fs.writeFileSync(path.join(appOut, "js", "plan.js"), `window.TOOL_AUTH = { plan: "standard" };\n`);
+} else {
+  if (!env("AAD_CLIENT_ID")) throw new Error("Free plan needs the repo variable AAD_CLIENT_ID (the marketplace's app id)");
+  if (!fs.existsSync(path.join(apiOut, "src", "guard.js"))) throw new Error("Free plan: api/src/guard.js is what checks people -- refusing to deploy without it");
+  delete c.auth;
+  delete c.responseOverrides;
+  c.routes = [{ route: "/.auth/*", statusCode: 404 }, { route: "/api/roles", statusCode: 404 },
+              { route: "/version.json", headers: { "cache-control": "no-store" } },
+              { route: "/toolshed.json", headers: { "cache-control": "no-store" } }];
+  fs.writeFileSync(path.join(appOut, "staticwebapp.config.json"), JSON.stringify(c, null, 2));
+  fs.writeFileSync(path.join(appOut, "js", "plan.js"),
+    `window.TOOL_AUTH = ${JSON.stringify({ plan: "free", tenant: env("AAD_TENANT_ID").toLowerCase(), client: env("AAD_CLIENT_ID") })};\n`);
+}
 
 // Version: <commit date>.<short commit>, like deploy-tool.
 const sha = env("GITHUB_SHA").slice(0, 7) || "local";

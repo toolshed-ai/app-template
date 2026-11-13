@@ -25,6 +25,8 @@ jobs:
       AAD_TENANT_ID: ${{ matrix.target == 'MAIN' && vars.AAD_TENANT_ID || vars[format('AAD_TENANT_ID__{0}', matrix.target)] }}
       TOOL_URL: ${{ matrix.target == 'MAIN' && vars.TOOL_URL || vars[format('TOOL_URL__{0}', matrix.target)] }}
       MARKETPLACE_URL: ${{ matrix.target == 'MAIN' && vars.MARKETPLACE_URL || vars[format('MARKETPLACE_URL__{0}', matrix.target)] }}
+      TOOL_PLAN: ${{ matrix.target == 'MAIN' && vars.TOOL_PLAN || vars[format('TOOL_PLAN__{0}', matrix.target)] || '' }}
+      AAD_CLIENT_ID: ${{ matrix.target == 'MAIN' && vars.AAD_CLIENT_ID || vars[format('AAD_CLIENT_ID__{0}', matrix.target)] || '' }}
       HOSTED_BY: ${{ matrix.target != 'MAIN' && vars[format('HOSTED_BY__{0}', matrix.target)] || '' }}
     steps:
       - uses: actions/checkout@v4
@@ -48,11 +50,14 @@ jobs:
           skip_api_build: true
       - name: Check it is live and still asks for sign-in
         run: |
+          # Free plan: the page itself is public by design (the API checks
+          # every data request), so only "live" is checked.
+          want=302; [ "$TOOL_PLAN" = "free" ] && want=200
           for i in $(seq 1 12); do
             live=$(curl -s "$TOOL_URL/version.json" || true)
             code=$(curl -s -o /dev/null -w "%{http_code}" "$TOOL_URL/")
             echo "try $i: page $code, $live"
-            if echo "$live" | grep -q "${GITHUB_SHA:0:7}" && [ "$code" = "302" ]; then echo "live and gated"; exit 0; fi
+            if echo "$live" | grep -q "${GITHUB_SHA:0:7}" && [ "$code" = "$want" ]; then echo "live ($code)"; exit 0; fi
             sleep 10
           done
           echo "not confirmed -- open $TOOL_URL in a private window: it must ask you to sign in"; exit 1

@@ -35,7 +35,7 @@ app.http("roles", {
 app.http("why", {
   methods: ["GET"], authLevel: "anonymous", route: "why",
   handler: async (req) => {
-    const who = mk.person(req);
+    const who = await mk.person(req);
     if (!who) return { status: 401, jsonBody: { error: "not signed in" } };
     const v = await mk.check(who);
     return { status: 200, headers: { "cache-control": "no-store" },

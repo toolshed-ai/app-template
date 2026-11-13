@@ -81,7 +81,42 @@ async function ring1() {
 /* The signed-in person, from the header Static Web Apps adds. Static Web
    Apps passes no token claims to an API, so this is usually just the email
    (userDetails); the marketplace looks the person up by it. */
-function person(req) {
+/* FREE plan (TOOL_PLAN=free): no platform sign-in, so the page sends the
+   Microsoft ID token it got (app/js/signin.js) in x-id-token, and this
+   checks it here: signature (Microsoft's published keys), issuer = the
+   marketplace's tenant, audience = the marketplace's app, not expired. */
+const crypto = require("crypto");
+let jwks = null;
+async function keys(tenant) {
+  if (jwks && Date.now() - jwks.at < 3600_000) return jwks.keys;
+  const r = await fetch(`https://login.microsoftonline.com/${tenant}/discovery/v2.0/keys`, { signal: AbortSignal.timeout(5000) });
+  const j = await r.json();
+  jwks = { at: Date.now(), keys: j.keys || [] };
+  return jwks.keys;
+}
+async function idToken(t) {
+  const tenant = (process.env.AAD_TENANT_ID || "").toLowerCase(), aud = process.env.AAD_CLIENT_ID || "";
+  const parts = String(t || "").split(".");
+  if (parts.length !== 3 || !tenant || !aud) return null;
+  const dec = x => JSON.parse(Buffer.from(x, "base64url").toString("utf8"));
+  let h, c;
+  try { h = dec(parts[0]); c = dec(parts[1]); } catch (_) { return null; }
+  if (h.alg !== "RS256") return null;
+  let k = (await keys(tenant)).find(x => x.kid === h.kid);
+  if (!k) { jwks = null; k = (await keys(tenant)).find(x => x.kid === h.kid); }
+  if (!k) return null;
+  const ok = crypto.verify("RSA-SHA256", Buffer.from(parts[0] + "." + parts[1]), crypto.createPublicKey({ key: k, format: "jwk" }),
+                           Buffer.from(parts[2], "base64url"));
+  const now = Date.now() / 1000;
+  if (!ok || c.aud !== aud || String(c.tid || "").toLowerCase() !== tenant ||
+      c.iss !== `https://login.microsoftonline.com/${tenant}/v2.0` || !(c.exp > now) || (c.nbf && c.nbf > now + 300)) return null;
+  return { oid: c.oid || null, email: c.preferred_username || c.email || null };
+}
+
+/* The signed-in person, or null. Standard: Static Web Apps' header.
+   Free: the checked ID token (async -- callers await it). */
+async function person(req) {
+  if ((process.env.TOOL_PLAN || "") === "free") return idToken(req.headers.get("x-id-token"));
   let p = null;
   try { p = JSON.parse(Buffer.from(req.headers.get("x-ms-client-principal") || "", "base64").toString("utf8")); } catch (_) {}
   if (!p) return null;

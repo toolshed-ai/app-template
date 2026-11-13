@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>No access</title>
 <link rel="stylesheet" href="/styles.css">
+<script src="/js/plan.js"></script>
+<script src="/js/signin.js"></script>
 </head>
 <body>
 <main class="app">
@@ -15,8 +17,8 @@
   <p id="why" style="margin-top:18px;font-size:13px"></p>
 </main>
 <script>
-document.getElementById("again").href = "/.auth/logout?post_logout_redirect_uri=" +
-  encodeURIComponent("/.auth/login/aad?post_login_redirect_uri=/");
+document.getElementById("again").href = (window.TOOL_AUTH || {}).plan === "free" ? "/" :
+  "/.auth/logout?post_logout_redirect_uri=" + encodeURIComponent("/.auth/login/aad?post_login_redirect_uri=/");
 fetch("/api/why", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => {
   if (j && j.why) document.getElementById("why").textContent = "Reason: " + j.why;
 }).catch(() => {});
