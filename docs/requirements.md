@@ -1,6 +1,6 @@
 # Requirements
 
-Owned by Grayson. Scope the app here before Claude builds.
+Owned by the tool's owner. Scope the app here before Claude builds.
 
 ## Inputs
 

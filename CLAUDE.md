@@ -4,11 +4,11 @@ Read this file at the start of every session on this project.
 
 ## About the owner
 
-- Grayson Dawson (Toolshed AI) is not a software engineer -- plain English, no
-  jargon, explain a term before using it. One step at a time; anything he
-  runs himself gets sub-bullet steps, with full absolute paths in commands.
-- Call out simplicity vs. risk as you go. He will usually take simplicity.
-- Grayson edits `README.md`, `docs/`, `data/` and `toolshed.json`. Claude owns
+- Assume the owner is not a software engineer -- plain English, no jargon,
+  explain a term before using it. One step at a time; anything they run
+  themselves gets sub-bullet steps, with full absolute paths in commands.
+- Call out simplicity vs. risk as you go; prefer the simpler option.
+- The owner edits `README.md`, `docs/`, `data/` and `toolshed.json`. Claude owns
   `app/`, `api/`, `db/` and `staticwebapp.config.template.json`.
 
 ## What this tool is
@@ -44,7 +44,7 @@ Read this file at the start of every session on this project.
 - `api/` -- Azure Functions (Node 22): `src/marketplace.js`, `src/guard.js`,
   `src/functions/*.js` (one file per area), `integrations/`.
 - `db/` -- schema and migrations, if the tool keeps data.
-- `docs/` -- `requirements.md` (Grayson scopes), `architecture.md`.
+- `docs/` -- `requirements.md` (the owner scopes), `architecture.md`.
 - `data/` -- sample/test data. Never hard-code data into pages.
 
 ## Standing rules
